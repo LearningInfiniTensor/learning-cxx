@@ -10,18 +10,30 @@ class DynFibonacci {
 
 public:
     // TODO: 实现动态设置容量的构造器
-    DynFibonacci(int capacity): cache(new ?), cached(?) {}
+    DynFibonacci(int capacity): cache(new size_t[capacity+1]), cached(1) {
+        cache[0] = 0;
+        cache[1] = 1;
+    }
 
     // TODO: 实现复制构造器
-    DynFibonacci(DynFibonacci const &) = delete;
+    DynFibonacci(DynFibonacci const &other): cache(nullptr), cached(other.cached) {
+        // 需要知道容量大小来分配数组，这里假设至少需要 cached + 1 的空间
+        cache = new size_t[cached + 1];
+        // 复制已缓存的数据
+        for (int i = 0; i <= cached; ++i) {
+            cache[i] = other.cache[i];
+        }
+    }
 
     // TODO: 实现析构器，释放缓存空间
-    ~DynFibonacci();
-
+    ~DynFibonacci(){
+        delete[] cache;
+    }
+        
     // TODO: 实现正确的缓存优化斐波那契计算
     size_t get(int i) {
-        for (; false; ++cached) {
-            cache[cached] = cache[cached - 1] + cache[cached - 2];
+        for (; cached < i; ++cached) {
+            cache[cached+1] = cache[cached] + cache[cached - 1];
         }
         return cache[i];
     }
