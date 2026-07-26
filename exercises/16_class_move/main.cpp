@@ -15,25 +15,59 @@ class DynFibonacci {
 
 public:
     // TODO: 实现动态设置容量的构造器
-    DynFibonacci(int capacity): cache(new ?), cached(?) {}
+     DynFibonacci(int capacity)
+        : cache(new size_t[capacity]{0, 1}),
+          cached(1) {
+        ASSERT(capacity >= 2, "capacity should be at least 2");
+    }
 
     // TODO: 实现移动构造器
-    DynFibonacci(DynFibonacci &&) noexcept = delete;
+    DynFibonacci(DynFibonacci &&other) noexcept
+        : cache(other.cache),
+          cached(other.cached) {
+        // 原对象放弃资源所有权
+        other.cache = nullptr;
+        other.cached = 0;
+    }
 
     // TODO: 实现移动赋值
     // NOTICE: ⚠ 注意移动到自身问题 ⚠
-    DynFibonacci &operator=(DynFibonacci &&) noexcept = delete;
+    DynFibonacci &operator=(DynFibonacci &&other) noexcept {
+        // 防止自己移动给自己
+        if (this != &other) {
+            // 先释放当前对象原来拥有的资源
+            delete[] cache;
+
+            // 接管 other 的资源
+            cache = other.cache;
+            cached = other.cached;
+
+            // other 放弃资源所有权
+            other.cache = nullptr;
+            other.cached = 0;
+        }
+
+        return *this;
+    }
 
     // TODO: 实现析构器，释放缓存空间
-    ~DynFibonacci();
+     ~DynFibonacci() {
+        delete[] cache;
+    }
 
     // TODO: 实现正确的缓存优化斐波那契计算
     size_t operator[](int i) {
-        for (; false; ++cached) {
-            cache[cached] = cache[cached - 1] + cache[cached - 2];
+        ASSERT(cache != nullptr, "object has been moved");
+        ASSERT(i >= 0, "i should not be negative");
+
+        for (; cached < i; ++cached) {
+            cache[cached + 1] =
+                cache[cached] + cache[cached - 1];
         }
+
         return cache[i];
     }
+
 
     // NOTICE: 不要修改这个方法
     size_t operator[](int i) const {
