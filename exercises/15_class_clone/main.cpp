@@ -7,22 +7,42 @@
 class DynFibonacci {
     size_t *cache;
     int cached;
+    int capacity;
 
 public:
     // TODO: 实现动态设置容量的构造器
-    DynFibonacci(int capacity): cache(new ?), cached(?) {}
+     DynFibonacci(int capacity)
+        : cache(new size_t[capacity]{0, 1}),
+          cached(1),
+          capacity(capacity) {
+        ASSERT(capacity >= 2, "capacity should be at least 2");
+    }
 
     // TODO: 实现复制构造器
-    DynFibonacci(DynFibonacci const &) = delete;
+    DynFibonacci(DynFibonacci const &other)
+        : cache(new size_t[other.capacity]),
+          cached(other.cached),
+          capacity(other.capacity) {
+        for (int i = 0; i < capacity; ++i) {
+            cache[i] = other.cache[i];
+        }
+    }
 
     // TODO: 实现析构器，释放缓存空间
-    ~DynFibonacci();
+    ~DynFibonacci() {
+        delete[] cache;
+    }
+
 
     // TODO: 实现正确的缓存优化斐波那契计算
-    size_t get(int i) {
-        for (; false; ++cached) {
-            cache[cached] = cache[cached - 1] + cache[cached - 2];
+        size_t get(int i) {
+        ASSERT(i >= 0 && i < capacity, "i out of range");
+
+        for (; cached < i; ++cached) {
+            cache[cached + 1] =
+                cache[cached] + cache[cached - 1];
         }
+
         return cache[i];
     }
 
