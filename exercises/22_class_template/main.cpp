@@ -1,4 +1,4 @@
-﻿#include "../exercise.h"
+#include "../exercise.h"
 #include <cstring>
 // READ: 类模板 <https://zh.cppreference.com/w/cpp/language/class_template>
 
@@ -10,6 +10,10 @@ struct Tensor4D {
     Tensor4D(unsigned int const shape_[4], T const *data_) {
         unsigned int size = 1;
         // TODO: 填入正确的 shape 并计算 size
+        for (int i = 0; i < 4; ++i) {
+            shape[i] = shape_[i];
+            size *= shape[i];
+        }
         data = new T[size];
         std::memcpy(data, data_, size * sizeof(T));
     }
@@ -28,6 +32,25 @@ struct Tensor4D {
     // 则 `this` 与 `others` 相加时，3 个形状为 `[1, 2, 1, 4]` 的子张量各自与 `others` 对应项相加。
     Tensor4D &operator+=(Tensor4D const &others) {
         // TODO: 实现单向广播的加法
+        unsigned int strides[4];
+        strides[3] = 1;
+        for (int i = 2; i >= 0; --i) {
+            strides[i] = strides[i + 1] * shape[i + 1];
+        }
+        unsigned int size = 1;
+        for (unsigned int s : shape) {
+            size *= s;
+        }
+        for (unsigned int i = 0; i < size; ++i) {
+            unsigned int rem = i;
+            unsigned int other_index = 0;
+            for (int d = 0; d < 4; ++d) {
+                unsigned int index = rem / strides[d];
+                rem %= strides[d];
+                other_index = other_index * others.shape[d] + index % others.shape[d];
+            }
+            data[i] += others.data[other_index];
+        }
         return *this;
     }
 };
